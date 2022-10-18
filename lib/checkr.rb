@@ -19,11 +19,12 @@ require "checkr/report_record"
 
 module Checkr
   class << self
-    attr_accessor :api_key, :api_version
+    attr_accessor :api_key, :api_version, :base_uri
 
     def configure
       yield self
       api_version = 'v1' if api_version.nil? || api_version.empty?
+      self.base_uri = "https://api.checkr.com/v1" if base_uri.nil? || base_uri.empty?
       raise Checkr::Error.new(':api_key cannot be blank') if api_key.nil? || api_key.empty?
     end
 

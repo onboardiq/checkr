@@ -4,7 +4,7 @@ module Checkr
 
     def self.create(params={})
       if valid?(params)
-        response = self.post("/subaccounts", :body => params, :basic_auth => Checkr.auth )
+        response = self.post("#{Checkr.base_uri}/subaccounts", :body => params, :basic_auth => Checkr.auth )
         handle_response(response)
       end
     end
