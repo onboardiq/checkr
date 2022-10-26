@@ -2,17 +2,41 @@
 module Checkr
   class Candidate < Checkr::Base
 
-    def self.create(params={})
+    def self.create(params={}, api_key=nil)
       if valid?(params)
-        uri = "/subaccounts/#{params[:subaccount_id]}" unless params[:subaccount_id].nil?
+        uri = Checkr.base_uri
+        uri = "#{uri}/subaccounts/#{params[:subaccount_id]}" unless params[:subaccount_id].nil?
         uri = "#{uri}/candidates"
-        response = self.post(uri, :body => params, :basic_auth => Checkr.auth )
+        response = self.post(uri, :body => params, :basic_auth => Checkr.auth(api_key) )
+
+        if params[:employers].present?
+          params[:employers].each do |employer|
+            res = self.post("#{Checkr.base_uri}/candidates/#{response['id']}/employers", :body => employer, :basic_auth => Checkr.auth(api_key))
+            handle_response(res)
+          end
+        end
+
+        if params[:school].present?
+          res = self.post("#{Checkr.base_uri}/candidates/#{response['id']}/schools", :body => params[:school], :basic_auth => Checkr.auth(api_key))
+          handle_response(res)
+        end
+
         handle_response(response)
       end
     end
 
-    def self.find(id)
-      response = self.get("/candidates/#{id}?include=reports", :basic_auth => {:username => Checkr.api_key } )
+    def self.find(id, api_key=nil)
+      response = self.get("#{Checkr.base_uri}/candidates/#{id}?include=reports", :basic_auth => Checkr.auth(api_key) )
+      handle_response(response)
+    end
+
+    def self.update(id, params={}, api_key=nil)
+      response = self.post(
+        "#{Checkr.base_uri}/candidates/#{id}",
+        :body => params,
+        :basic_auth => Checkr.auth(api_key)
+      )
+
       handle_response(response)
     end
 
