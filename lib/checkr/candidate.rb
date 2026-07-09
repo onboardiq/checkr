@@ -8,20 +8,21 @@ module Checkr
         uri = "#{uri}/subaccounts/#{params[:subaccount_id]}" unless params[:subaccount_id].nil?
         uri = "#{uri}/candidates"
         response = self.post(uri, :body => params, :basic_auth => Checkr.auth(api_key) )
+        candidate = handle_response(response)
 
         if params[:employers].present?
           params[:employers].each do |employer|
-            res = self.post("#{Checkr.base_uri}/candidates/#{response['id']}/employers", :body => employer, :basic_auth => Checkr.auth(api_key))
+            res = self.post("#{Checkr.base_uri}/candidates/#{candidate['id']}/employers", :body => employer, :basic_auth => Checkr.auth(api_key))
             handle_response(res)
           end
         end
 
         if params[:school].present?
-          res = self.post("#{Checkr.base_uri}/candidates/#{response['id']}/schools", :body => params[:school], :basic_auth => Checkr.auth(api_key))
+          res = self.post("#{Checkr.base_uri}/candidates/#{candidate['id']}/schools", :body => params[:school], :basic_auth => Checkr.auth(api_key))
           handle_response(res)
         end
 
-        handle_response(response)
+        candidate
       end
     end
 
